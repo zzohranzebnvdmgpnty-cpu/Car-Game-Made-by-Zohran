@@ -4,6 +4,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // Loads and caches every binary asset. A failed request is retried, then reported: nothing is silently replaced.
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+// Decode embedded textures through <img>: works under strict content policies and on every iOS version.
+gltf.register((parser) => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: 'img-textures' }; });
 const tex = new THREE.TextureLoader();
 const cache = new Map();
 
