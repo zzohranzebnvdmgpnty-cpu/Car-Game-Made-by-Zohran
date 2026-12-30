@@ -167,3 +167,36 @@ body.autogas #btnGas { display: none; } body.autogas:not([data-steer="tilt"]) #b
 @media (max-width: 720px) { #map { width: 76px; height: 70px; } .tracks { grid-template-columns: repeat(5, 150px); overflow-x: auto; touch-action: pan-x pan-y; } .plate { display: none; } #menu[data-name="garage"] { grid-template-columns: 160px minmax(0, 1fr) 206px; } .modes { gap: 4px; } .modes button { padding: 0 9px; font-size: 15px; } }
 @media (min-height: 560px) and (min-width: 1000px) { .track { max-height: 240px; } .scroll.setup { max-width: 1200px; } .opts { max-width: 900px; } .hud-top-left .stat b { font-size: 54px; } #dash { transform: translateX(-50%) scale(1.25); transform-origin: bottom; } #map { width: 130px; height: 118px; } }
 @media (prefers-reduced-motion: reduce) { .toast, #big { animation-timing-function: step-end; } }
+
+/* Career */
+.home nav .cta small { float: right; font: 600 16px/30px "Barlow Condensed", sans-serif; }
+#menu[data-name="career"] { background: linear-gradient(90deg, rgba(11, 13, 16, .93), rgba(11, 13, 16, .8)); }
+.chapters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 3px; }
+.chapters button { position: relative; overflow: hidden; height: 84px; padding: 0; text-align: left; background: #1a1e24; }
+.chapters img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .chapters button:disabled img { filter: grayscale(1) brightness(.45); }
+.chapters span { position: absolute; inset: 0; padding: 7px 9px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(transparent, rgba(6, 8, 10, .92)); color: var(--ink); }
+.chapters strong { font: italic 700 19px/1.05 "Barlow Condensed", sans-serif; } .chapters small { font-size: 13px; line-height: 1.15; font-weight: 500; color: #d3dae2; }
+.chapters [aria-pressed="true"] { box-shadow: 0 0 0 3px var(--red); }
+.story { font-size: 17px; margin: 7px 3px; color: #d3dae2; }
+.levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 0 3px; }
+.levels button { min-height: 70px; padding: 7px 9px; text-align: left; display: grid; align-content: space-between; position: relative; }
+.levels b { font: italic 800 15px/1 "Barlow Condensed", sans-serif; opacity: .7; } .levels strong { font: 600 16px/1.05 "Barlow Condensed", sans-serif; } .levels small { font-size: 14px; color: var(--dim); }
+.levels .boss { background: rgba(229, 38, 44, .3); } .levels [aria-pressed="true"] { background: var(--ink); } .levels .boss[aria-pressed="true"] { background: var(--red); color: #fff; }
+.stars { display: inline-flex; gap: 2px; } .stars svg { width: 16px; fill: rgba(140, 150, 162, .4); } .stars .on { fill: #ffb81c; } .levels [aria-pressed="true"] .stars svg:not(.on) { fill: rgba(11, 13, 16, .25); }
+.brief { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 8px 3px 0; font-size: 17px; }
+.goals { list-style: none; padding: 0; display: grid; gap: 1px; font-size: 16px; white-space: nowrap; } .goals li { display: flex; gap: 8px; align-items: center; } .goals .stars svg { width: 13px; } .goals .stars svg:not(.on) { visibility: hidden; }
+.level .fact { font-size: 24px; font-weight: 600; margin: 6px 0; } .level > div > .stars svg { width: 58px; } .level > div > .stars { margin-bottom: 8px; } .level > div > .stars .on { animation: star .5s both; } .level > div > .stars .on:nth-child(2) { animation-delay: .25s; } .level > div > .stars .on:nth-child(3) { animation-delay: .5s; }
+.level .goals { font-size: 19px; } .level .goals li { color: var(--dim); } .level .goals .met { color: var(--ink); } .level .lead h2 { font-size: clamp(38px, 12vh, 64px); }
+@keyframes star { 0% { transform: scale(2.2) rotate(-30deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+/* Steering choice and wheels */
+.sheet.cards { width: min(720px, 100%); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .cards h2, .cards p { grid-column: 1 / -1; margin: 0; } .cards h2 { font-size: 36px; } .cards p { color: var(--dim); font-size: 16px; }
+.cards button { padding: 14px 10px; display: grid; justify-items: center; gap: 5px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); } .cards button > svg { width: 88px; height: 78px; } .cards button > svg[viewBox="0 0 64 64"] { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .cards strong { font: italic 700 22px/1 "Barlow Condensed", sans-serif; } .cards small { font-size: 15px; font-weight: 500; color: var(--dim); line-height: 1.2; }
+.cards .turn { animation: turn 2.4s ease-in-out infinite; } @keyframes turn { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+.wheels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; } .wheels button { padding: 6px 2px 5px; display: grid; justify-items: center; gap: 2px; } .wheels svg { width: 50px; height: 50px; } .wheels small { font-size: 14px; }
+#wheel { filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .5)); opacity: .94; }
+body[data-steer="tilt"] #wheel { display: block; position: fixed; left: calc(var(--l) + 114px); bottom: var(--b); width: 104px; height: 104px; pointer-events: none; }
+#map .fl { stroke: #ffcf4a; }
+@media (max-width: 900px) { .home nav { gap: 6px; } .home nav button { min-height: 40px; } .home nav .cta { min-height: 52px; } }
+@media (max-width: 720px) { .chapters strong { font-size: 17px; } .chapters small, .levels strong { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .cards .turn, .level > div > .stars .on { animation: none; } }
+#overlay:has(.cards) { background: rgba(11, 13, 16, .96); }

@@ -10,6 +10,7 @@ import { ChaseCamera } from './car/chaseCamera.js';
 import { Effects } from './car/effects.js';
 import { Race } from './race/race.js';
 import { autopilot } from './race/driver.js';
+import { RaceArch } from './world/finishLine.js';
 import { loadCar } from './core/assets.js';
 import { carById, PAINTS } from './data/cars.js';
 import { store, setRecord, record, save, fmtTime, fmtNum } from './core/store.js';
@@ -43,6 +44,7 @@ export class Game {
     const need = new Set([...this.race.rivals, ...this.race.traffic].map((o) => o.spec.id));
     let done = 0;
     const [hero, ...lods] = await Promise.all([loadCar(cfg.car), ...[...need].map((id) => loadCar(id, true).then((g) => { progress(0.55 + (0.3 * ++done) / need.size, 'Lining up the grid'); return [id, g]; }))]);
+    this.#arches();
     this.lods = new Map(lods); this.hero = hero;
     this.me = new CarVisual(hero, spec, { hero: true, look, shadows: q !== 'low', coat: 0.3 });
     this.world.scene.add(this.me.root);
@@ -69,7 +71,16 @@ export class Game {
     this.car = new CarPhysics(this.spec, world.track);
     this.car.assist = store.settings.assist ? 0.35 : 0;
     this.car.nitro = 60;
-    return new Race({ track: world.track, player: this.car, mode: cfg.mode, laps: cfg.laps, difficulty: cfg.difficulty, traffic: cfg.traffic && cfg.mode === 'circuit', trafficCount: q === 'low' ? 6 : q === 'medium' ? 8 : 10, best, seed: this.seed ??= Math.floor(Math.random() * 1e5) });
+    return new Race({ track: world.track, player: this.car, mode: cfg.mode, laps: cfg.laps, difficulty: cfg.difficulty, traffic: cfg.traffic && cfg.mode === 'circuit', trafficCount: q === 'low' ? 6 : q === 'medium' ? 8 : 10, best, skill: cfg.skill, sprint: cfg.sprint, clock: cfg.clock, boss: cfg.boss, bossCar: cfg.bossCar, finite: !!cfg.career && cfg.mode === 'time', seed: this.seed ??= Math.floor(Math.random() * 1e5) });
+  }
+
+  #arches() {
+    const r = this.race, T = this.world.track, make = (s, l) => { const a = new RaceArch(T, s, l, this.world.night); this.world.scene.add(a.group); return a; };
+    const endless = r.goal === Infinity;
+    this.start = make(0, endless ? 'ZOHRAN RACING' : 'START');
+    this.arches = [this.start];
+    if (r.mode.sprint) this.arches.push(make(r.goal % T.length, 'FINISH'));
+    if (r.gates) for (let k = 1; k < r.gates; k++) this.arches.push(make((k * T.length) / r.gates, 'CHECKPOINT'));
   }
 
   #others() {
@@ -94,7 +105,7 @@ export class Game {
     if (this.began) { this.race = this.#newRace(); this.#others(); }
     this.began = true;
     this.chase.snap = true; this.chase.head = undefined; this.chase.shake = 0;
-    this.finishT = null; this.trace = []; this.traceT = 0;
+    this.finishT = null; this.slow = 0; this.trace = []; this.traceT = 0;
     this.controls.release();
     this.hud.start(this.race);
     this.#loadGhost();
@@ -118,7 +129,11 @@ export class Game {
 
   /** Advances the simulation. */
   step(dt) {
+    if (this.slow > 0) { this.slow -= dt; dt *= 0.3; } // slow motion as the car crosses the line
     const input = this.controls.update(dt), r = this.race;
+    // The lap arch turns into the finish line for the last lap.
+    if (r.goal < Infinity && !r.mode.sprint) this.start.label(r.phase === 'done' || (r.remaining < this.world.track.length - 60) ? 'FINISH' : 'START');
+    this.arches.forEach((a) => a.update(this.t, this.car));
     this.t += dt;
     r.update(dt, r.phase === 'done' ? autopilot(this.car, this.world.track, 0.55) : input);
     for (const e of r.events) this.#event(e);
@@ -204,6 +219,7 @@ export class Game {
         const r = e, win = r.table ? r.place === 1 : r.medal === null || r.medal > 0;
         if (r.medal !== null) r.record = setRecord(`${r.mode}:${this.cfg.track}`, r.score, false);
         hud.big(r.mode === 'elimination' && r.place > 1 ? 'ELIMINATED' : r.medal !== null ? 'TIME UP' : 'FINISH', 'word');
+        if (r.finished) { fx.celebrate(this.world.track, this.race.goal); this.slow = 1.3; }
         audio.fanfare(win); this.finishT = 2.6; this.controls.release(); break;
       }
     }
@@ -233,6 +249,7 @@ export class Game {
     this.audio.stop();
     if (!this.world) return;
     [this.me, this.ghost?.v, ...(this.others || []).map((o) => o.v)].forEach((v) => v?.dispose());
+    this.arches?.forEach((a) => a.dispose()); this.arches = [];
     this.fx?.dispose(); this.fx = null;
     this.beam?.dispose(); this.beam = null; this.ghost = null; this.others = [];
     this.composer?.dispose(); this.composer = null;

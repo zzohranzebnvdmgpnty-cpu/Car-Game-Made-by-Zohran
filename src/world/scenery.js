@@ -282,7 +282,6 @@ function streetFurniture(c) {
       group.add(pts);
     }
   }
-  gantry(c, 0, signTexture(['ZOHRAN RACING'], { bg: '#c4060e', border: false, h: 160 }), 1.9);
   const n = track.n, label = { city: 'DOWNTOWN  2 km', mountain: 'SUMMIT TUNNEL', coast: 'AZURE BAY', canyon: 'CANYON EXIT 7' }[theme];
   for (const [k, p] of [0.16, 0.5, 0.82].entries()) {
     let i = Math.round(p * n);

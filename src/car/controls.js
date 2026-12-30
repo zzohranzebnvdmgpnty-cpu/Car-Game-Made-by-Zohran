@@ -18,6 +18,7 @@ export class Controls {
     this.#wheel(this.el.wheel);
     this.#keyboard();
     this.orient = (e) => this.#onTilt(e);
+    this.permReady = this.findPagePermission();
   }
 
   #button(el) {
@@ -63,8 +64,23 @@ export class Controls {
     for (const [el, ids] of this.held) { ids.clear(); el.classList.remove('on'); }
   }
 
+  async findPagePermission() {
+    try {
+      this.pagePerm = await window.claude?.use?.('permissions');
+      if (this.pagePerm) this.pageMotion = await this.pagePerm.state('motion');
+    } catch { this.pagePerm = null; }
+  }
+
   /** iOS only grants motion access from inside a tap handler. Resolves to true when tilt data can be read. */
   async enableTilt() {
+    // Inside a hosted claude.ai page, the page itself must be granted motion first. Granting reloads it.
+    if (this.pagePerm === undefined && window.claude?.use) await Promise.race([this.permReady, new Promise((r) => setTimeout(r, 1500))]);
+    if (this.pagePerm && this.pageMotion !== 'granted') {
+      if (this.pageMotion === 'unavailable') return false;
+      try { await this.pagePerm.request(['motion']); this.pageMotion = await this.pagePerm.state('motion'); } catch { return false; }
+      if (this.pageMotion !== 'granted') return false;
+      await new Promise((r) => setTimeout(r, 2500)); // the reload lands in here; the choice of tilt is already saved
+    }
     const D = window.DeviceOrientationEvent;
     if (!D) return false;
     try {

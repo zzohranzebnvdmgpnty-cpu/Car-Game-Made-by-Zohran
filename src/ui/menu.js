@@ -1,6 +1,8 @@
 import { CARS, PAINTS, FINISHES, RIMS, GLOWS, carById } from '../data/cars.js';
 import { TRACKS, TIMES, trackById } from '../data/tracks.js';
 import { MODES, modeById, DRIFT_MEDALS, RUSH_MEDALS } from '../race/race.js';
+import { CHAPTERS, LEVEL_COUNT, levelId, unlocked, nextLevel, starsFor, goalTexts } from '../data/career.js';
+import { WHEELS } from './wheels.js';
 import { store, save, record, fmtTime, fmtNum } from '../core/store.js';
 
 // All screens outside the race itself. Each screen is plain markup; clicks are routed through data-act attributes.
@@ -41,9 +43,40 @@ export class Menu {
   $home() {
     const c = carById(store.car), best = TRACKS.map((t) => record(`lap:${t.id}`)).filter(Boolean).length;
     return `<div class="home"><h1>ZOHRAN<em>RACING</em></h1>
-      <nav><button class="cta" data-act="go" data-v="setup">Race</button><button data-act="go" data-v="garage">Garage</button><button data-act="go" data-v="settings">Settings</button><button class="quiet" data-act="go" data-v="credits">Credits</button></nav>
+      <nav><button class="cta" data-act="go" data-v="career">Career<small>${this.#total()} of ${LEVEL_COUNT * 3} stars</small></button><button data-act="go" data-v="setup">Quick race</button><button data-act="go" data-v="garage">Garage</button><button data-act="go" data-v="settings">Settings</button><button class="quiet" data-act="go" data-v="credits">Credits</button></nav>
       <div class="plate"><span>${c.maker}</span><strong>${c.name}</strong><p>${c.perf.power} hp &nbsp; ${c.perf.top} km/h &nbsp; ${c.drive}</p>${best ? `<p class="dim">Lap records set on ${best} of ${TRACKS.length} circuits</p>` : ''}</div></div>`;
   }
+
+  // --- Career
+  #total() { return Object.values(store.career).reduce((a, b) => a + b, 0); }
+  $career() {
+    const [c, l] = store.at, ch = CHAPTERS[c], lv = ch.levels[l], P = store.career;
+    const open = (i, k = 0) => unlocked(P, i, k), sum = (i) => CHAPTERS[i].levels.reduce((n, _, k) => n + (P[levelId(i, k)] || 0), 0);
+    return `<header><button class="back" data-act="go" data-v="home" aria-label="Back">‹</button><h2>Career</h2><p class="note">${this.#total()} of ${LEVEL_COUNT * 3} stars</p><button class="cta" data-act="play">Start level ${levelId(c, l)}</button></header>
+      <div class="scroll career">
+        <div class="chapters">${CHAPTERS.map((x, i) => `<button data-act="chapter" data-v="${i}" aria-pressed="${i === c}" ${open(i) ? '' : 'disabled'}><img src="assets/ui/${x.track}.webp" alt="" draggable="false"><span><small>Chapter ${i + 1}</small><strong>${x.title}</strong><small>${open(i) ? `${sum(i)} of ${x.levels.length * 3} stars` : `Beat ${CHAPTERS[i - 1].levels.at(-1).boss} to open`}</small></span></button>`).join('')}</div>
+        <p class="story">${ch.intro}</p>
+        <div class="levels">${ch.levels.map((x, k) => `<button data-act="level" data-v="${k}" class="${x.boss ? 'boss' : ''}" aria-pressed="${k === l}" ${open(c, k) ? '' : 'disabled'}><b>${levelId(c, k)}</b><strong>${x.title}</strong>${open(c, k) ? this.#stars(P[levelId(c, k)] || 0) : '<small>Locked</small>'}</button>`).join('')}</div>
+        <div class="brief"><p><strong>${modeById(lv.mode).name}${lv.laps ? `, ${lv.laps} lap${lv.laps > 1 ? 's' : ''}` : ''}.</strong> ${lv.brief}</p>${this.#goals(lv)}</div>
+      </div>`;
+  }
+  #stars(n) { return `<span class="stars" role="img" aria-label="${n} of 3 stars">${[1, 2, 3].map((k) => `<svg viewBox="0 0 24 24" class="${k <= n ? 'on' : ''}"><path d="m12 2 3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7 5.7 21.3l1.5-7.1L1.8 9.4 9 8.6z"/></svg>`).join('')}</span>`; }
+  #goals(lv, got = -1) { return `<ul class="goals">${goalTexts(lv).map((t, i) => `<li class="${got > i ? 'met' : ''}">${this.#stars(i + 1)}${t}</li>`).join('')}</ul>`; }
+  chapter(v) { const c = +v, k = CHAPTERS[c].levels.findIndex((_, i) => unlocked(store.career, c, i) && !store.career[levelId(c, i)]); store.at = [c, k < 0 ? 0 : k]; save(); this.show('career'); }
+  level(v) { store.at = [store.at[0], +v]; save(); this.show('career'); }
+  play() { this.over.hidden = true; this.host.start(store.at); }
+  next() { const [c, l] = this.done, nx = nextLevel(c, l); store.at = nx; save(); this.host.quit('career'); this.play(); }
+
+  /** Asked once on a phone: the tap also lets iOS show its motion prompt. */
+  chooseSteering() {
+    const card = (v, name, text, art) => `<button data-act="steer" data-v="${v}">${art}<strong>${name}</strong><small>${text}</small></button>`;
+    this.overlay('choose', `<div class="sheet cards"><h2>How do you want to steer?</h2>
+      ${card('tilt', 'Turn the phone', 'Hold it like a steering wheel and turn.', '<svg viewBox="0 0 64 64" class="turn"><rect x="8" y="20" width="48" height="24" rx="4"/><path d="M12 12Q32 2 52 12M52 12l-2-7M52 12l-7 2"/></svg>')}
+      ${card('wheel', 'Steering wheel', 'Spin the wheel on the screen.', WHEELS[0].svg)}
+      ${card('buttons', 'Buttons', 'Tap left and right.', '<svg viewBox="0 0 64 64"><rect x="4" y="18" width="26" height="28" rx="5"/><rect x="34" y="18" width="26" height="28" rx="5"/><path d="M20 26l-6 6 6 6M44 26l6 6-6 6"/></svg>')}
+      <p>You can change this at any time in Settings.</p></div>`);
+  }
+  async steer(v) { store.settings.steering = v; store.settings.chosen = true; save(); this.over.hidden = true; await this.host.settingChanged('steering', v); }
 
   // --- Race setup
   $setup() {
@@ -67,7 +100,7 @@ export class Menu {
   laps(v) { this.#set('laps', +v); }
   difficulty(v) { this.#set('difficulty', v); }
   traffic(v) { this.#set('traffic', v === 'true'); }
-  start() { this.host.start(); }
+  start() { this.host.start(null); }
 
   // --- Garage
   $garage() {
@@ -102,7 +135,8 @@ export class Menu {
     const row = (label, hint, body) => `<div class="row"><div><strong>${label}</strong>${hint ? `<small>${hint}</small>` : ''}</div>${body}</div>`;
     const seg = (k, list) => `<div class="seg">${list.map(([v, l]) => `<button data-act="set" data-v="${k}:${v}" aria-pressed="${String(s[k]) === String(v)}">${l}</button>`).join('')}</div>`;
     return `<div class="rows">
-      ${row('Steering', { buttons: 'Left and right touch buttons.', wheel: 'Turn the on-screen wheel with your thumb.', tilt: 'Tilt your iPhone like a steering wheel. Hold it how you like, then re-centre.' }[s.steering], seg('steering', [['buttons', 'Buttons'], ['wheel', 'Wheel'], ['tilt', 'Tilt']]))}
+      ${row('Steering', { buttons: 'Left and right touch buttons.', wheel: 'Turn the on-screen wheel with your thumb.', tilt: 'Hold the phone like a steering wheel and turn it.' }[s.steering], seg('steering', [['buttons', 'Buttons'], ['wheel', 'Wheel'], ['tilt', 'Turn phone']]))}
+      ${row('Steering wheel', 'The wheel shown on screen.', `<div class="wheels">${WHEELS.map((w) => `<button data-act="set" data-v="wheel:${w.id}" aria-pressed="${w.id === s.wheel}" aria-label="${w.name} wheel">${w.svg}<small>${w.name}</small></button>`).join('')}</div>`)}
       ${row('Steering sensitivity', '', `<input type="range" min="0" max="1" step="0.05" value="${s.sensitivity}" data-range="sensitivity" aria-label="Steering sensitivity">`)}
       ${row('Steering assist', 'Gently follows the road when you let go.', seg('assist', [[true, 'On'], [false, 'Off']]))}
       ${row('Automatic throttle', 'Accelerates for you. Brake and reverse still work.', seg('autoGas', [[true, 'On'], [false, 'Off']]))}
@@ -142,7 +176,8 @@ export class Menu {
   restart() { this.over.hidden = true; this.host.restart(); }
   quit(v) { this.over.hidden = true; this.host.quit(v || 'home'); }
 
-  results(r) {
+  results(r, cfg = {}) {
+    if (cfg.career) return this.levelDone(r, cfg.career);
     const nth = (n) => n + (['th', 'st', 'nd', 'rd'][n] || 'th'), m = modeById(r.mode), goals = r.mode === 'drift' ? DRIFT_MEDALS : RUSH_MEDALS;
     const title = r.table ? (r.place === 1 ? 'You win' : `${nth(r.place)} place`) : r.medal !== null ? MEDAL[r.medal] : 'Finished';
     const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
@@ -150,6 +185,18 @@ export class Menu {
       <dl>${r.medal !== null ? row('Score', fmtNum(r.score) + (r.record ? ' (record)' : '')) + (r.medal < 3 ? row(`${MEDAL[r.medal + 1]} at`, fmtNum(goals[r.medal])) : '') : row('Race time', fmtTime(r.time))}${r.best ? row('Best lap', fmtTime(r.best)) : ''}${r.bestDrift ? row('Best drift', fmtNum(r.bestDrift)) : ''}</dl></div>
       ${r.table ? `<ol>${r.table.map((x) => `<li class="${x.you ? 'you' : ''}"><b>${x.place}</b><span>${x.name}<small>${x.car}</small></span><i>${x.time !== null ? fmtTime(x.time) : r.mode === 'elimination' && x.place > 1 ? 'Out' : x.gap ? `+${x.gap.toFixed(0)} m` : ''}</i></li>`).join('')}</ol>` : ''}
       <div class="acts"><button class="cta" data-act="restart">Race again</button><button data-act="quit" data-v="setup">Change race</button><button data-act="quit" data-v="garage">Garage</button></div></div>`);
+  }
+  levelDone(r, [c, l]) {
+    this.done = [c, l];
+    const ch = CHAPTERS[c], lv = ch.levels[l], id = levelId(c, l), n = starsFor(lv, r), old = store.career[id] || 0, nx = nextLevel(c, l);
+    if (n > old) store.career[id] = n;
+    if (n && nx) store.at = nx; else store.at = [c, l];
+    save();
+    const last = l === ch.levels.length - 1, open = (store.career[id] || 0) > 0;
+    const facts = lv.stars.score ? `Score ${fmtNum(r.score)}` : lv.stars.time ? `Time ${fmtTime(r.time)}` : `${['', '1st', '2nd', '3rd', '4th', '5th', '6th'][r.place]} place${lv.stars.margin && r.place === 1 ? `, won by ${r.table[1].gap.toFixed(0)} m` : ''}`;
+    this.overlay('results', `<div class="sheet wide level"><div class="lead"><span>Level ${id}, ${lv.title}</span><h2>${n ? (last ? (nx ? 'Chapter complete' : 'Champion') : 'Level complete') : 'Not this time'}</h2><p class="fact">${facts}</p>${n && last ? `<p>${ch.outro}</p>` : ''}</div>
+      <div>${this.#stars(n)}${this.#goals(lv, n)}</div>
+      <div class="acts">${open && nx ? `<button class="cta" data-act="next">${last ? `Chapter ${nx[0] + 1}` : 'Next level'}</button><button data-act="restart">Race again</button>` : '<button class="cta" data-act="restart">Try again</button>'}<button data-act="quit" data-v="career">Career</button><button data-act="quit" data-v="garage">Garage</button></div></div>`);
   }
   message(title, text, act = 'reload', label = 'Reload') { this.overlay('pause', `<div class="sheet"><h2>${title}</h2><p>${text}</p><button class="cta" data-act="${act}">${label}</button></div>`); }
   reload() { location.reload(); }

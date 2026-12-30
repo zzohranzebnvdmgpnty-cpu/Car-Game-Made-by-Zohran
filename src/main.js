@@ -8,6 +8,8 @@ import { Menu } from './ui/menu.js';
 import { Showroom } from './ui/showroom.js';
 import { Game } from './game.js';
 import { trackById } from './data/tracks.js';
+import { CHAPTERS } from './data/career.js';
+import { wheelById } from './ui/wheels.js';
 
 // Boot, screen flow and the frame loop.
 const $ = (s) => document.querySelector(s);
@@ -42,12 +44,12 @@ function adapt(ms) {
   if (slow > 45 && scale > 0.6) { scale = Math.max(0.6, scale - 0.1); slow = 0; resize(); } else if (fast > 900 && scale < 1) { scale = Math.min(1, scale + 0.05); fast = 0; resize(); }
 }
 
-function setSteering() { document.body.dataset.steer = store.settings.steering; document.body.classList.toggle('autogas', store.settings.autoGas); }
+function setSteering() { document.body.dataset.steer = store.settings.steering; document.body.classList.toggle('autogas', store.settings.autoGas); $('#wheel').innerHTML = wheelById(store.settings.wheel).svg; }
 async function askTilt() {
   if (await controls.enableTilt()) return true;
   store.settings.steering = 'buttons'; save(); setSteering();
   hud.toast('Tilt is not available here. Using buttons.', 'bad');
-  notice('Tilt steering needs motion access. Buttons are on instead.');
+  notice(controls.pagePerm ? 'Motion is blocked here. Open the game in Safari to steer by turning the phone.' : 'Tilt steering needs motion access. Buttons are on instead.');
   return false;
 }
 let noticeT;
@@ -61,18 +63,20 @@ const menu = new Menu({
   lookChanged: (look) => room.setLook(look),
   async settingChanged(k, v) {
     if (k === 'steering') { setSteering(); if (v === 'tilt') await askTilt(); }
-    if (k === 'autoGas') setSteering();
+    if (k === 'autoGas' || k === 'wheel') setSteering();
     if (k === 'sound' || k === 'volume') audio.setVolume();
     if (k === 'quality') { scale = 1; resize(); }
     if (k === 'assist' && game.car) game.car.assist = v ? 0.35 : 0;
   },
-  async start() {
+  async start(level) {
     const r = store.race;
+    if (store.settings.steering === 'tilt' && !controls.tiltSeen) await askTilt(); // first: iOS only asks straight after a tap
     fullscreen();
-    if (store.settings.steering === 'tilt' && !controls.tiltSeen) await askTilt();
     menu.root.hidden = true; document.body.dataset.screen = 'loading'; state = 'loading'; setLoading(true);
     try {
-      await game.load({ mode: r.mode, track: r.track, time: r.time || trackById(r.track).time, laps: r.laps, difficulty: r.difficulty, traffic: r.traffic, car: store.car }, progress);
+      const ch = level && CHAPTERS[level[0]], lv = ch?.levels[level[1]];
+      const cfg = lv ? { ...lv, stars: undefined, career: level, track: ch.track, time: lv.time || trackById(ch.track).time, laps: lv.laps || 1, car: store.car } : null;
+      await game.load(cfg || { mode: r.mode, track: r.track, time: r.time || trackById(r.track).time, laps: r.laps, difficulty: r.difficulty, traffic: r.traffic, car: store.car }, progress);
       setLoading(false); race();
       if (store.settings.steering === 'tilt') controls.calibrate();
     } catch (e) { fail(e); }
@@ -83,7 +87,7 @@ const menu = new Menu({
 });
 function race() { state = 'race'; controls.active = true; hud.el.hud.hidden = false; document.body.dataset.screen = 'race'; last = 0; wake(); }
 function pause() { if (state !== 'race' || game.race.phase === 'done') return; state = 'paused'; game.pause(true); menu.pause(); }
-game.onFinish = (r) => { state = 'results'; controls.active = false; hud.el.hud.hidden = true; menu.results(r); };
+game.onFinish = (r) => { state = 'results'; controls.active = false; hud.el.hud.hidden = true; menu.results(r, game.cfg); };
 
 function fail(e) { console.error(e); setLoading(false); state = 'error'; menu.message('Could not load', 'A game file did not arrive. Check your connection and try again.'); }
 async function fullscreen() {
@@ -126,6 +130,7 @@ function loop(now) {
     await loadAll([fonts, loadCar(store.car), room.show(store.car, menu.look())], (p) => progress(p, 'Opening the garage'));
     state = 'menu'; room.render(0.016, innerWidth, innerHeight);
     setLoading(false); menu.show('home');
+    if (!store.settings.chosen && matchMedia('(pointer: coarse)').matches) menu.chooseSteering();
   } catch (e) { fail(e); }
   requestAnimationFrame(loop);
 })();

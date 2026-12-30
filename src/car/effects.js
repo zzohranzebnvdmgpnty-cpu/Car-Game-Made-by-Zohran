@@ -50,7 +50,10 @@ export class Effects {
     this.smoke = new Pool(170, THREE.NormalBlending, soft);
     this.sparks = new Pool(150, THREE.AdditiveBlending, glowTexture());
     this.group = new THREE.Group();
-    this.group.add(this.smoke.points, this.sparks.points);
+    const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(2, 4, 12, 8);
+    this.confetti = new Pool(260, THREE.NormalBlending, new THREE.CanvasTexture(c));
+    this.confetti.points.visible = false;
+    this.group.add(this.smoke.points, this.sparks.points, this.confetti.points);
     this.#skids(); this.#flames();
     scene.add(this.group);
     this.t = 0;
@@ -95,6 +98,16 @@ export class Effects {
 
   dispose() { for (const f of this.flames) f.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
 
+  /** Paper cannons on both sides of the finish line. */
+  celebrate(track, s) {
+    this.confetti.points.visible = true; this.party = 9;
+    const col = [[0.9, 0.05, 0.06], [1, 0.62, 0.05], [0.1, 0.65, 1], [0.95, 0.95, 0.95], [0.2, 0.8, 0.3]];
+    for (let i = 0; i < 260; i++) {
+      const side = i % 2 ? 1 : -1, f = track.point(s + 4 + (i % 7) * 6, side * 7), r = Math.random;
+      this.confetti.emit(f.px, f.py + 1 + r() * 3, f.pz, -f.lx * side * (3 + r() * 9) + Math.sin(f.yaw) * r() * 26, 5 + r() * 8, -f.lz * side * (3 + r() * 9) + Math.cos(f.yaw) * r() * 26, 0.22 + r() * 0.2, 0, 3 + r() * 3.5, ...col[i % 5], 1);
+    }
+  }
+
   burst(x, y, z, vx, vz, n) {
     for (let i = 0; i < n; i++) this.sparks.emit(x + (Math.random() - 0.5) * 0.5, y + Math.random() * 0.5, z + (Math.random() - 0.5) * 0.5, vx * 0.6 + (Math.random() - 0.5) * 9, 1 + Math.random() * 5, vz * 0.6 + (Math.random() - 0.5) * 9, 0.09 + Math.random() * 0.13, -0.08, 0.25 + Math.random() * 0.45, 5, 2.4 + Math.random(), 0.7, 1);
   }
@@ -102,7 +115,8 @@ export class Effects {
   update(dt, car, visual, viewH, fov) {
     this.t += dt;
     const px = viewH / (2 * Math.tan((fov * Math.PI) / 360));
-    this.smoke.mat.uniforms.px.value = this.sparks.mat.uniforms.px.value = px;
+    this.smoke.mat.uniforms.px.value = this.sparks.mat.uniforms.px.value = this.confetti.mat.uniforms.px.value = px;
+    if (this.party > 0) { this.party -= dt; this.confetti.update(dt, 3.4, 0.9); if (this.party <= 0) this.confetti.points.visible = false; }
     const lock = car.brake > 0.85 && car.speed > 9 && !car.reverse;
     const slide = car.grounded ? Math.max(car.drifting ? Math.min(1, Math.abs(car.slip) * 2.6) : 0, car.wheelspin * 0.8, lock ? 0.3 : 0) : 0;
     const c = this.night ? 0.16 : 0.62, v = car.velocity();

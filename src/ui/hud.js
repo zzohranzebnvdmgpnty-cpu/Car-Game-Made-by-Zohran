@@ -20,6 +20,10 @@ export class Hud {
     const pad = 60, w = x1 - x0 + pad * 2, h = z1 - z0 + pad * 2, k = Math.max(w, h) / 100;
     this.el.map.setAttribute('viewBox', `${x0 - pad} ${z0 - pad} ${w} ${h}`);
     this.el.map.innerHTML = `<path d="${d}Z" stroke-width="${k * 7}" class="o"/><path d="${d}Z" stroke-width="${k * 3.4}"/>` + race.rivals.map(() => `<circle r="${k * 3.4}" class="r"/>`).join('') + `<circle r="${k * 4.8}" class="p"/>`;
+    if (race.goal < Infinity) { // mark the finish line across the track
+      const f = t.frame(race.goal), w2 = k * 7;
+      this.el.map.insertAdjacentHTML('beforeend', `<path class="fl" stroke-width="${k * 3.2}" stroke-dasharray="${k * 2.4}" d="M${-f.x - f.lx * w2} ${-f.z - f.lz * w2}L${-f.x + f.lx * w2} ${-f.z + f.lz * w2}"/>`);
+    }
     this.dots = [...this.el.map.querySelectorAll('circle')];
     this.#hide(this.el.board, !race.rivals.length);
     this.#hide(this.el.combo, true); this.#hide(this.el.wrong, true);
@@ -48,10 +52,11 @@ export class Hud {
     else if (id === 'time') this.#stat(E.pos, fmtTime(r.best), 'BEST LAP');
     else if (id === 'free') this.#stat(E.pos, String(Math.floor((r.player.prog + 8) / 100) / 10), 'KM DRIVEN');
     else this.#stat(E.pos, fmtNum(r.score), 'SCORE');
-    this.#stat(E.lap, r.laps === Infinity ? String(r.lap) : `${r.lap}/${r.laps}`, 'LAP');
+    if (r.mode.sprint) this.#stat(E.lap, (r.remaining / 1000).toFixed(1), 'KM TO FINISH');
+    else this.#stat(E.lap, r.laps === Infinity ? String(r.lap) : `${r.lap}/${r.laps}`, 'LAP');
     this.#text(E.time, timed ? Math.max(0, r.clock).toFixed(1) : fmtTime(id === 'time' ? r.lapTime : r.time));
     E.time.classList.toggle('urgent', timed && r.clock < 6 && r.go);
-    this.#text(E.sub, id === 'elimination' ? 'NEXT ELIMINATION' : id === 'rush' ? 'TO CHECKPOINT' : id === 'drift' ? 'TIME LEFT' : id === 'time' ? 'THIS LAP' : r.best && id === 'circuit' && r.lapTimes.length ? `BEST ${fmtTime(r.best)}` : '');
+    this.#text(E.sub, r.goal < Infinity && r.remaining < 900 && r.remaining > 0 && r.go ? `FINISH LINE ${Math.ceil(r.remaining / 10) * 10} M` : id === 'elimination' ? 'NEXT ELIMINATION' : id === 'rush' ? 'TO CHECKPOINT' : id === 'drift' ? 'TIME LEFT' : id === 'time' ? 'THIS LAP' : r.best && id === 'circuit' && r.lapTimes.length ? `BEST ${fmtTime(r.best)}` : '');
     this.#hide(E.wrong, !r.wrongWay);
     const c = r.chain;
     this.#hide(E.combo, !c || c.points < 60);

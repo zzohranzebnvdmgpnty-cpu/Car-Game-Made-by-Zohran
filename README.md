@@ -48,8 +48,12 @@ node --import ./tests/hooks.mjs tests/race.mjs
 node --import ./tests/hooks.mjs tests/drift.mjs
 ```
 
-Browser tests need Playwright and the folder served on port 8123: `node tests/browser/controls.cjs buttons` (or `wheel`, `tilt`), `node tests/browser/event.cjs circuit city day y7`, `node tests/browser/memory.cjs`.
+Browser tests need Playwright and the folder served on port 8123: `node tests/browser/controls.cjs buttons` (or `wheel`, `tilt`), `node tests/browser/event.cjs circuit city day y7`, `node tests/browser/memory.cjs`, `node tests/browser/career.cjs`, `node tests/browser/hosted-tilt.cjs`.
 
 Needs Node 22.15 or newer. `tests/viewer.html` and `tests/world.html` are visual checks for models and circuits.
 
 Third-party work and licences: [CREDITS.md](CREDITS.md).
+
+## Career
+
+Five chapters of five levels, each worth up to three stars. Levels, story text and star targets are in `src/data/career.js`; the start, finish and checkpoint arches are in `src/world/finishLine.js`; the steering wheel designs are in `src/ui/wheels.js`. `node --import ./tests/hooks.mjs tests/career.mjs` plays every level at three driving standards (add a chapter number to run one).

@@ -10,6 +10,8 @@ exports.open = async (opt = {}) => {
   if (opt.init) await p.addInitScript(opt.init);
   await p.goto(opt.url || 'http://localhost:8123/index.html');
   await p.waitForFunction(() => window.__zr && ['menu', 'error'].includes(__zr.state), null, { timeout: 50000 });
+  // Skip the first-run steering question unless the test is about it.
+  if (!opt.firstRun) await p.evaluate(() => { if (!document.querySelector('#overlay').hidden && document.querySelector('[data-act=steer]')) { document.querySelector('#overlay').hidden = true; } });
   return { b, c, p, errs };
 };
 // advance simulated time without drawing, then draw once

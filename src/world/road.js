@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { HALF_WIDTH, WALL_LAT } from './track.js';
-import { roadTextures, tunnelTexture, checkerTexture, grainNormal, signTexture } from './textures.js';
+import { roadTextures, tunnelTexture, grainNormal, signTexture } from './textures.js';
 import { loadTexture } from '../core/assets.js';
 
 // Builds everything that is extruded along the circuit: asphalt, verges, barriers, decks and tunnels.
@@ -110,14 +110,6 @@ export async function buildRoad(track, { night, theme }) {
     post.frustumCulled = false;
     group.add(post);
   }
-
-  // Start / finish line.
-  const f = track.point(0, 0);
-  const line = new THREE.Mesh(new THREE.PlaneGeometry(H * 2, 3.4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: checkerTexture(), roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 }));
-  line.position.set(f.x, f.y + 0.065, f.z);
-  line.rotation.y = f.yaw;
-  line.receiveShadow = true;
-  group.add(line);
 
   const face = theme === 'city' ? concrete : new THREE.MeshStandardMaterial({ map: await loadTexture(`assets/tex/${theme === 'mountain' ? 'rockgray' : 'rock'}.webp`), color: theme === 'mountain' ? 0xd0d0cc : 0xe0a27a, roughness: 1 });
   buildTunnels(track, group, concrete, theme, face);

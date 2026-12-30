@@ -2,8 +2,8 @@
 const KEY = 'zohran-racing-v1';
 const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const DEFAULTS = {
-  settings: { steering: 'buttons', sensitivity: 0.5, assist: true, autoGas: false, quality: touch ? 'medium' : 'high', sound: true, volume: 0.8, units: 'kmh' },
-  car: 'y7', looks: {}, race: { mode: 'circuit', track: 'city', time: null, laps: 3, difficulty: 'normal', traffic: true }, records: {},
+  settings: { steering: 'buttons', sensitivity: 0.5, assist: true, autoGas: false, quality: touch ? 'medium' : 'high', sound: true, volume: 0.8, units: 'kmh', wheel: 'sport', chosen: false },
+  car: 'y7', looks: {}, race: { mode: 'circuit', track: 'city', time: null, laps: 3, difficulty: 'normal', traffic: true }, records: {}, career: {}, at: [0, 0],
 };
 let data = structuredClone(DEFAULTS);
 try {

@@ -4,11 +4,12 @@ import { CARS, TRAFFIC_CARS } from '../data/cars.js';
 // Rules of the game: grid, countdown, laps, positions, scoring and results for every mode. No rendering in here.
 
 export const MODES = [
-  { id: 'circuit', name: 'Circuit Race', blurb: 'Laps against five rivals. First across the line wins.', rivals: 5, laps: true },
+  { id: 'circuit', name: 'Circuit', blurb: 'Laps against five rivals. First across the line wins.', rivals: 5, laps: true },
+  { id: 'sprint', name: 'Sprint', blurb: 'No laps. One dash from the start to the finish line.', rivals: 5, sprint: 0.56 },
   { id: 'elimination', name: 'Elimination', blurb: 'Every 25 seconds the car in last place is out.', rivals: 5 },
   { id: 'time', name: 'Time Trial', blurb: 'Empty road, your best lap, and its ghost to chase.', rivals: 0 },
   { id: 'rush', name: 'Traffic Rush', blurb: 'Beat the clock through two-way traffic. Near misses pay.', rivals: 0, traffic: true },
-  { id: 'drift', name: 'Drift Challenge', blurb: 'Two minutes to score. Hold the slide, stay off the walls.', rivals: 0 },
+  { id: 'drift', name: 'Drift', blurb: 'Two minutes to score. Hold the slide, stay off the walls.', rivals: 0 },
   { id: 'free', name: 'Free Drive', blurb: 'No clock, light traffic. Just drive.', rivals: 0, traffic: true },
 ];
 export const modeById = (id) => MODES.find((m) => m.id === id) || MODES[0];
@@ -18,17 +19,19 @@ const NAMES = ['K. Mori', 'L. Vance', 'A. Silva', 'D. Novak', 'R. Osei', 'J. Lin
 const ELIM = 25, DRIFT_TIME = 120;
 
 export class Race {
-  constructor({ track, player, mode, laps = 3, difficulty = 'normal', traffic = false, trafficCount = 9, best = null, seed = Math.floor(Math.random() * 1e6) }) {
+  constructor({ track, player, mode, laps = 3, difficulty = 'normal', traffic = false, trafficCount = 9, best = null, skill = null, sprint = null, clock = null, boss = null, bossCar = null, finite = false, seed = Math.floor(Math.random() * 1e6) }) {
     this.track = track; this.player = player; this.mode = modeById(mode); this.events = [];
-    this.laps = this.mode.laps ? laps : Infinity;
+    this.laps = this.mode.laps || finite ? laps : Infinity;
+    // Distance to the finish line; endless modes have none.
+    this.goal = this.mode.sprint ? (sprint ?? this.mode.sprint) * track.length : this.laps * track.length;
     this.phase = 'grid'; this.count = 3.6; this.beep = 4; this.time = 0; this.total = 0;
     this.score = 0; this.chain = null; this.nearChain = 0; this.nearT = 0; this.out = []; this.finished = [];
     this.lapTimes = []; this.lapStart = 0; this.best = best; this.wrongT = 0; this.stuckT = 0;
     this.traffic = []; this.rivals = [];
-    const pool = CARS.filter((c) => c.id !== 'f4'), n = this.mode.rivals; // f4 has no lightweight model for the grid
+    const pool = CARS.filter((c) => c.id !== 'f4'), n = boss ? 1 : this.mode.rivals; // f4 has no lightweight model for the grid
     for (let k = 0; k < n; k++) {
-      const spec = pool[(k * 3 + seed) % pool.length];
-      this.rivals.push(new Rival(track, spec, NAMES[(k + seed) % NAMES.length], DIFFICULTY[difficulty] + (n - 1 - k) * 0.012, k + 1));
+      const spec = (boss && pool.find((c) => c.id === bossCar)) || pool[(k * 3 + seed) % pool.length];
+      this.rivals.push(new Rival(track, spec, boss || NAMES[(k + seed) % NAMES.length], (skill ?? DIFFICULTY[difficulty]) + (n - 1 - k) * 0.012, k + 1));
     }
     // Two-by-two grid with the player at the back; time-based modes start on the line.
     this.rivals.forEach((r, k) => { r.place(-9 - k * 8, k % 2 ? 2.6 : -2.6); r.prog = -9 - k * 8; });
@@ -44,8 +47,9 @@ export class Race {
       }
     }
     if (this.mode.id === 'elimination') this.clock = ELIM;
-    if (this.mode.id === 'drift') this.clock = DRIFT_TIME;
+    if (this.mode.id === 'drift') this.clock = clock ?? DRIFT_TIME;
     if (this.mode.id === 'rush') { this.clock = 32; this.gates = 6; this.nextGate = track.length / 6; }
+    this.remaining = this.goal - player.prog;
     this.#rank();
   }
 
@@ -122,14 +126,21 @@ export class Race {
 
   #laps() {
     const p = this.player, n = Math.floor(p.prog / this.length);
-    for (const r of this.rivals) if (r.active && r.done === undefined && r.prog >= this.laps * this.length) { r.done = this.finished.length; r.time = this.time; this.finished.push(r); }
+    for (const r of this.rivals) if (r.active && r.done === undefined && r.prog >= this.goal) { r.done = this.finished.length; r.time = this.time; this.finished.push(r); }
+    this.remaining = Math.max(0, this.goal - p.prog);
+    if (this.mode.sprint) { if (p.prog >= this.goal) this.#cross(); return; }
     if (n > (this.lapN ?? 0)) {
       const t = this.time - this.lapStart, first = !this.best, better = first || t < this.best;
       this.lapN = n; this.lapStart = this.time; this.lapTimes.push(t);
       if (better) this.best = t;
       this.emit('lap', { n, time: t, best: better, final: n + 1 === this.laps });
-      if (n >= this.laps) { p.done = this.finished.length; p.time = this.time; this.finished.push(p); this.#rank(); this.finish(); }
+      if (n >= this.laps) this.#cross();
     }
+  }
+
+  #cross() { // the player takes the flag
+    const p = this.player;
+    p.done = this.finished.length; p.time = this.time; this.finished.push(p); this.crossed = true; this.#rank(); this.finish();
   }
 
   #rules(dt) {
@@ -211,7 +222,7 @@ export class Race {
     // Anyone still on track is classified by distance covered.
     const table = id === 'elimination' ? [...new Set([...this.order, ...this.out])] : this.order;
     this.result = {
-      mode: id, place: this.place ?? this.position, field: this.field, time: this.time, best: this.lapTimes.length ? Math.min(...this.lapTimes) : null, laps: this.lapTimes.slice(), score: Math.round(this.score), bestDrift: this.bestDrift || 0,
+      mode: id, finished: !!this.crossed, place: this.place ?? this.position, field: this.field, time: this.time, best: this.lapTimes.length ? Math.min(...this.lapTimes) : null, laps: this.lapTimes.slice(), score: Math.round(this.score), bestDrift: this.bestDrift || 0,
       medal: medals ? medals.filter((m) => this.score >= m).length : null,
       table: this.rivals.length ? table.map((c, i) => ({ place: i + 1, name: c === this.player ? 'You' : c.name, car: c.spec.name, you: c === this.player, time: c.time ?? null, gap: Math.max(0, table[0].prog - c.prog) })) : null,
     };
