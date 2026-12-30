@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZOHRAN RACING</title>
+<meta name="claude:search" content="A 3D car racing game for phones held sideways and for desktop. The player picks a sports car in a garage, paints it, then races rivals, drifts or dodges traffic on city, mountain, coast, night and tunnel circuits. It looks like a console arcade racer with a speedometer, minimap and touch pedals.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="3D racing in the browser: supercars, five circuits, six modes, built for iPhone landscape.">
+<meta name="theme-color" content="#0b0d10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zohran Racing">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-180.png">
+<link rel="preload" href="assets/fonts/bc-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body data-screen="loading">
+<canvas id="view" aria-label="Game view"></canvas>
+
+<section id="menu" hidden></section>
+
+<section id="hud" hidden>
+  <div class="hud-top-left">
+    <div id="hudPos" class="stat"><b></b><i></i></div>
+    <div id="hudLap" class="stat"><b></b><i></i></div>
+  </div>
+  <div class="hud-top"><div id="hudTime">0:00.00</div><div id="hudSub"></div></div>
+  <div class="hud-top-right">
+    <button id="btnCam" class="round" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M3 7h11a2 2 0 0 1 2 2v1.5l5-3v9l-5-3V15a2 2 0 0 1-2 2H3z"/></svg></button>
+    <button id="btnPause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+  </div>
+  <svg id="map" aria-hidden="true"></svg>
+  <div id="board"></div>
+  <div id="mirror" hidden></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="big"></div>
+  <div id="combo" hidden><b></b><i></i></div>
+  <div id="wrong" hidden>WRONG WAY</div>
+  <div id="dash">
+    <svg viewBox="0 0 220 124" aria-hidden="true">
+      <path class="arc bg" d="M22 112 A92 92 0 0 1 198 112" pathLength="100"/>
+      <path class="arc red" d="M22 112 A92 92 0 0 1 198 112" pathLength="100"/>
+      <path class="arc fg" id="arcRpm" d="M22 112 A92 92 0 0 1 198 112" pathLength="100"/>
+      <path class="arc nbg" d="M38 114 A76 76 0 0 1 182 114" pathLength="100"/>
+      <path class="arc nit" id="arcNitro" d="M38 114 A76 76 0 0 1 182 114" pathLength="100"/>
+    </svg>
+    <div id="speed">0</div><div class="unit">KM/H</div><div id="gear">N</div>
+  </div>
+  <div id="pads">
+    <div class="left">
+      <button id="btnLeft" class="pad steer" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8"/></svg></button>
+      <button id="btnRight" class="pad steer" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M8.5 4 17 12l-8.5 8"/></svg></button>
+      <div id="wheel" role="slider" aria-label="Steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="84" class="rim"/><circle cx="100" cy="100" r="84" class="stitch"/>
+        <path class="spoke" d="M20 92 Q60 84 78 88 L122 88 Q140 84 180 92 L180 112 Q146 108 124 122 L112 182 L88 182 L76 122 Q54 108 20 112Z"/>
+        <circle cx="100" cy="103" r="19" class="hub"/><path d="M92 96h16l-13 14h14" class="z"/><path d="M94 12h12v12H94z" class="mark"/></svg></div>
+      <button id="btnTiltZero" class="pill">Re-centre tilt</button>
+    </div>
+    <div class="right">
+      <button id="btnReverse" class="pad small rev" aria-label="Reverse gear">R</button>
+      <button id="btnNitro" class="pad small nitro" aria-label="Nitro"><svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.200z"/></svg></button>
+      <button id="btnBrake" class="pad pedal brake" aria-label="Brake"><span>BRAKE</span></button>
+      <button id="btnGas" class="pad pedal gas" aria-label="Accelerate"><span>GAS</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="overlay" hidden></section>
+
+<section id="loading">
+  <div class="load-mark">ZOHRAN<em>RACING</em></div>
+  <div class="load-row"><span id="loadText">Loading</span><span id="loadPct">0%</span></div>
+  <div class="load-bar"><i id="loadBar"></i></div>
+  <p id="loadTip"></p>
+</section>
+
+<section id="rotate"><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="44" rx="4"/><path d="M50 40a22 22 0 0 1-14 18M50 40l5 6M50 40l-7 3"/></svg><p>Turn your iPhone sideways to race</p></section>
+<noscript>ZOHRAN RACING needs JavaScript.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

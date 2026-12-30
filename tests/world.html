@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#888}</style><base href="../">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/":"../vendor/addons/"}}</script>
+<script type=module>
+import * as THREE from 'three';import {World} from '../src/world/world.js';
+const q=new URLSearchParams(location.search);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;document.body.append(r.domElement);
+const t0=performance.now();const w=await World.create(r,{trackId:q.get('t'),timeId:q.get('time'),quality:'medium'});console.warn('build ms',performance.now()-t0|0);r.toneMappingExposure=w.time.exposure;
+const S=(q.get('s')||'0.02,0.2,0.4,0.6').split(',').map(Number);r.setScissorTest(true);r.info.autoReset=false;const W=innerWidth/2,H=innerHeight/2;
+S.forEach((p,k)=>{const cam=new THREE.PerspectiveCamera(62,W/H,.1,2600);const s=p*w.track.length,f=w.track.point(s,-1.8),g=w.track.point(s+22,-1.8);const up=+(q.get('h')||2.4);cam.position.set(f.px,f.py+up,f.pz);cam.lookAt(g.px,g.py+1+(up>3?-up*.15:0),g.pz);const fo=new THREE.Vector3(g.px,g.py,g.pz);for(let i=0;i<30;i++)w.update(.1,1,cam,fo,s,new THREE.Vector3(Math.sin(f.yaw),0,Math.cos(f.yaw)));const x=(k%2)*W,y=innerHeight-H-(k>>1)*H;r.setViewport(x,y,W,H);r.setScissor(x,y,W,H);r.info.reset();r.render(w.scene,cam);console.warn(p,'calls',r.info.render.calls,'tris',r.info.render.triangles)});
+document.title='done';
+</script>

@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;background:#888}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/":"../vendor/addons/"}}</script>
+<script type=module>
+import * as THREE from 'three';import {CarVisual} from '../src/car/carVisual.js';import {CARS,TRAFFIC_CARS} from '../src/data/cars.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const q=new URLSearchParams(location.search),r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(r.domElement);r.setScissorTest(true);
+const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),t=await new THREE.TextureLoader().loadAsync('../assets/sky/day.webp');t.colorSpace=THREE.SRGBColorSpace;
+const es=new THREE.Scene();const dome=new THREE.Mesh(new THREE.SphereGeometry(50,32,16,0,7,0,Math.PI/2),new THREE.MeshBasicMaterial({map:t,side:1}));es.add(dome,new THREE.Mesh(new THREE.CircleGeometry(50).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x555555})));
+const env=new THREE.PMREMGenerator(r).fromScene(es).texture;
+const list=q.get('cars')?q.get('cars').split(',').map(i=>[...CARS,...TRAFFIC_CARS].find(c=>c.id==i)):[...CARS,...TRAFFIC_CARS],lod=q.has('lod'),views=(q.get('v')||'f,s,r').split(','),W=innerWidth/(+q.get('cols')||6),H=innerHeight/(+q.get('rows')||6);let k=0;
+for(const c of list){const g=await L.loadAsync(`../assets/cars/${c.id}${lod?'_lod':''}.glb`);const s=new THREE.Scene();s.background=new THREE.Color(0xaab4bf);s.environment=env;const car=new CarVisual(g,c,{hero:!lod});s.add(car.root);const d=new THREE.DirectionalLight(0xffffff,2);d.position.set(4,8,5);s.add(d);const gr=new THREE.Mesh(new THREE.PlaneGeometry(30,30).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x666666}));s.add(gr);
+for(const v of views){const cam=new THREE.PerspectiveCamera(v=='c'?70:28,W/H,.05,100);if(v=='w'||v=='W'){const k=v=='w'?1:-1;cam.position.set(k*5,1,2.2);cam.lookAt(0,.5,.3)}else if(v=='c'){cam.position.set(...c.eye);cam.lookAt(c.eye[0],c.eye[1]-.05,9);car.setCockpitView(true)}else{car.setCockpitView(false);cam.position.set(...{f:[4.5,2.2,8],s:[9.5,.9,0],S:[-9.5,.9,0],r:[-4.5,2.4,-8],t:[0,12,.01]}[v]);cam.lookAt(0,.55,0)}
+const x=(k%Math.round(innerWidth/W))*W,y=innerHeight-H-Math.floor(k/Math.round(innerWidth/W))*H;k++;r.setViewport(x,y,W,H);r.setScissor(x,y,W,H);r.render(s,cam)}}
+document.title='done';
+</script>
