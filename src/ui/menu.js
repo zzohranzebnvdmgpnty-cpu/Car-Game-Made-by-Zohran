@@ -34,6 +34,8 @@ export class Menu {
     const y = this.root.querySelector('.scroll')?.scrollTop || 0, same = this.root.dataset.name === name;
     this.root.dataset.name = name;
     this.root.innerHTML = this[`$${name}`]();
+    const strip = this.root.querySelector('.chapters'), sel = strip?.querySelector('[aria-pressed="true"]');
+    if (sel) strip.scrollLeft = sel.offsetLeft - (strip.clientWidth - sel.offsetWidth) / 2;
     if (same) { const s = this.root.querySelector('.scroll'); if (s) s.scrollTop = y; }
     this.host.frame(name);
   }
@@ -160,7 +162,7 @@ export class Menu {
   $credits() {
     return `<header><button class="back" data-act="go" data-v="home" aria-label="Back">‹</button><h2>Credits</h2></header><div class="scroll prose">
       <p>A game by Zohran. Cars, circuits and brands in the game are fictional. It is built with open 3D and audio work by the people below; full licence details are in <a href="CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>.</p>
-      <h4>Cars</h4><p>Rosso 458: vicent091036. Concept Z: Eric Chadwick, © Darmstadt Graphics Group (CC BY 4.0). Raiden GT: MasterLife (CC BY). Veleno SV: hasapeta (CC BY). Bavaria GT3: Neubi (CC0). Sakura 86: Socksthecat (CC BY 4.0). Goblin V12: ollitei (CC BY). Rally STX: lubomircenovsky (CC BY-SA 3.0). Traffic: VeTi, scrawl, Neubi (CC BY-SA), ANDREO12 (CC BY 4.0). Several were prepared for Stunt Rally by CryHam. All were converted and optimised for this game.</p>
+      <h4>Cars</h4><p>Concept Z: Eric Chadwick, © Darmstadt Graphics Group (CC BY 4.0). Raiden GT: MasterLife (CC BY). Veleno SV: hasapeta (CC BY). Bavaria GT3: Neubi (CC0). Sakura 86: Socksthecat (CC BY 4.0). Goblin V12: ollitei (CC BY). Rally STX: lubomircenovsky (CC BY-SA 3.0). Traffic: VeTi, scrawl, Neubi (CC BY-SA), ANDREO12 (CC BY 4.0). Several were prepared for Stunt Rally by CryHam. All were converted and optimised for this game.</p>
       <h4>World</h4><p>Trees: LordSamueliSolo and LadyLionStudios (CC BY 4.0), Christian Herzog. Rocks and ground: yughues, arikel (CC0). Skies: ambientCG and Poly Haven (CC0).</p>
       <h4>Sound</h4><p>Engines: CryHam (CC BY 4.0). Impacts and gear shift: Halleck, edited by CryHam (CC BY 4.0).</p>
       <h4>Code and type</h4><p>three.js (MIT). Barlow Condensed by Jeremy Tribby (OFL).</p></div>`;

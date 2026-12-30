@@ -71,7 +71,7 @@ export class Game {
     this.car = new CarPhysics(this.spec, world.track);
     this.car.assist = store.settings.assist ? 0.35 : 0;
     this.car.nitro = 60;
-    return new Race({ track: world.track, player: this.car, mode: cfg.mode, laps: cfg.laps, difficulty: cfg.difficulty, traffic: cfg.traffic && cfg.mode === 'circuit', trafficCount: q === 'low' ? 6 : q === 'medium' ? 8 : 10, best, skill: cfg.skill, sprint: cfg.sprint, clock: cfg.clock, boss: cfg.boss, bossCar: cfg.bossCar, finite: !!cfg.career && cfg.mode === 'time', seed: this.seed ??= Math.floor(Math.random() * 1e5) });
+    return new Race({ track: world.track, player: this.car, mode: cfg.mode, laps: cfg.laps, difficulty: cfg.difficulty, traffic: cfg.traffic && cfg.mode === 'circuit', trafficCount: q === 'low' ? 6 : q === 'medium' ? 8 : 10, best, skill: cfg.skill, ease: cfg.ease, sprint: cfg.sprint, clock: cfg.clock, boss: cfg.boss, bossCar: cfg.bossCar, finite: !!cfg.career && cfg.mode === 'time', seed: this.seed ??= Math.floor(Math.random() * 1e5) });
   }
 
   #arches() {

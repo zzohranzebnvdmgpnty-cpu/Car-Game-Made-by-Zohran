@@ -32,6 +32,37 @@ export const TRACKS = [
     points: [[0, 0, 9], [10, 300, 7], [130, 520, 5], [340, 600, 6], [560, 540, 10], [760, 600, 14], [960, 520, 18], [1040, 320, 16], [960, 120, 12], [780, 20, 10], [690, -140, 8], [530, -260, 7], [300, -280, 7], [80, -190, 8]],
     tunnels: [[0.075, 0.2], [0.33, 0.47], [0.66, 0.8]],
   },
+  {
+    id: 'harbour', name: 'Harbour Ring', place: 'Dockland expressway', theme: 'city', time: 'sunset', lanes: 4,
+    blurb: 'A tight S through the towers, then a long blast home.',
+    points: [[0, 0, 6], [0, 240, 6], [-40, 430, 7], [40, 590, 9], [220, 620, 12], [330, 520, 13], [330, 370, 11], [430, 270, 9], [600, 300, 9], [740, 230, 8], [760, 60, 7], [650, -70, 6], [480, -90, 6], [380, -200, 6], [220, -250, 6], [60, -180, 6]],
+    tunnels: [],
+  },
+  {
+    id: 'glacier', name: 'Glacier Climb', place: 'High mountain road', theme: 'mountain', time: 'evening', lanes: 4,
+    blurb: 'Steeper than the pass, with blind bends on the way down.',
+    points: [[0, 0, 12], [-30, 210, 18], [60, 390, 28], [30, 560, 40], [130, 710, 52], [320, 720, 60], [420, 600, 56], [380, 440, 48], [460, 310, 42], [640, 330, 38], [770, 230, 32], [750, 50, 25], [600, -20, 21], [560, -170, 18], [420, -280, 16], [230, -260, 14], [70, -170, 12]],
+    tunnels: [[0.29, 0.345]],
+  },
+  {
+    id: 'cape', name: 'Palm Cape', place: 'Island coast road', theme: 'coast', time: 'day', lanes: 4,
+    blurb: 'Rolling cliffs over blue water, then a twisting run inland.',
+    points: [[0, 0, 9], [-40, 200, 11], [10, 400, 16], [-50, 620, 20], [0, 830, 15], [150, 950, 13], [340, 920, 16], [410, 770, 21], [350, 600, 24], [440, 460, 22], [590, 400, 18], [650, 240, 14], [560, 80, 12], [390, 60, 11], [300, -80, 10], [150, -150, 9], [30, -110, 9]],
+    coastSamples: [0, 0.36],
+    tunnels: [],
+  },
+  {
+    id: 'redrock', name: 'Red Rock Canyon', place: 'Desert highway', theme: 'canyon', time: 'day', lanes: 4,
+    blurb: 'Wide, fast and hot. The quickest corners in the game.',
+    points: [[0, 0, 8], [30, 280, 10], [-70, 500, 14], [10, 720, 19], [210, 800, 22], [400, 700, 20], [560, 760, 17], [760, 700, 15], [850, 520, 14], [760, 350, 12], [800, 160, 10], [700, -20, 9], [500, -40, 9], [380, -180, 8], [180, -230, 8], [40, -150, 8]],
+    tunnels: [[0.42, 0.49]],
+  },
+  {
+    id: 'skyline', name: 'Skyline Grand Prix', place: 'Championship night circuit', theme: 'city', time: 'night', lanes: 4,
+    blurb: 'The title decider. Every kind of corner, all under lights.',
+    points: [[0, 0, 12], [0, 300, 12], [90, 470, 13], [280, 480, 14], [360, 600, 15], [540, 660, 15], [690, 570, 13], [680, 400, 11], [800, 270, 10], [960, 210, 10], [1010, 40, 10], [890, -90, 10], [700, -70, 11], [590, -190, 12], [430, -300, 12], [210, -310, 12], [50, -200, 12]],
+    tunnels: [[0.555, 0.62]],
+  },
 ];
 export const trackById = (id) => TRACKS.find((t) => t.id === id) || TRACKS[0];
 

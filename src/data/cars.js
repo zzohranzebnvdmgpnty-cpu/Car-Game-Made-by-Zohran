@@ -3,13 +3,6 @@
 // lights: [x, y, z] of the left lamp; the right one is mirrored. eye = driver's eye point.
 export const CARS = [
   {
-    id: 'f4', name: 'Rosso 458', maker: 'Zohran Corsa', cls: 'Supercar', engine: 'v8', drive: 'RWD',
-    desc: 'Mid-engined V8. Sharp turn-in, screams to 9,000 rpm.',
-    color: '#c4060e', bodyY: 0, wheels: { fx: 0.84, fz: 1.16, fr: 0.36, rx: 0.82, rz: -1.5, rr: 0.36 },
-    head: [0.72, 0.66, 1.78], tail: [0.66, 0.79, -2.02], exhaust: [0.1, 0.34, -2.2], eye: [0.36, 1.03, -0.1],
-    perf: { power: 570, mass: 1420, top: 325, grip: 1.08, brake: 1.1, drift: 0.5, redline: 9000 },
-  },
-  {
     id: 'y7', name: 'Veleno SV', maker: 'Zohran Corsa', cls: 'Hypercar', engine: 'v12', drive: 'AWD',
     desc: 'V12 hypercar with real downforce. Fastest car in the garage.',
     color: '#ff8a00', bodyY: -0.05, wheels: { fx: 0.93, fz: 1.5, fr: 0.33, rx: 0.9, rz: -1.17, rr: 0.355 },

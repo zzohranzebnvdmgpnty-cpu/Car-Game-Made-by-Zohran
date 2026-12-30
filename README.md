@@ -14,8 +14,9 @@ For an iPhone, host the folder on any HTTPS static host (for example GitHub Page
 
 ## What is in it
 
-- 8 playable cars with modelled cockpits, and a garage with paint, finish, rims, window tint and underglow
-- 5 circuits: Metro Skyway, Alpine Pass, Azure Coast, Midnight City, Tunnel Run; each at day, sunset, evening or night
+- 7 playable cars with modelled cockpits, and a garage with paint, finish, rims, window tint and underglow
+- 10 circuits across city, mountain, coast and desert (Metro Skyway, Alpine Pass, Azure Coast, Midnight City, Tunnel Run, Harbour Ring, Glacier Climb, Palm Cape, Red Rock Canyon, Skyline Grand Prix); each at day, sunset, evening or night
+- 100-level career in ten chapters, with stars, duels and bosses
 - 6 modes: Circuit Race, Elimination, Time Trial (with ghost), Traffic Rush, Drift Challenge, Free Drive
 - 3 steering options: touch buttons, on-screen wheel, iPhone tilt. Plus accelerator, brake, nitro, reverse, optional automatic throttle
 - 4 cameras: chase, far, bonnet, cockpit
@@ -56,4 +57,4 @@ Third-party work and licences: [CREDITS.md](CREDITS.md).
 
 ## Career
 
-Five chapters of five levels, each worth up to three stars. Levels, story text and star targets are in `src/data/career.js`; the start, finish and checkpoint arches are in `src/world/finishLine.js`; the steering wheel designs are in `src/ui/wheels.js`. `node --import ./tests/hooks.mjs tests/career.mjs` plays every level at three driving standards (add a chapter number to run one).
+Ten chapters of ten levels, each worth up to three stars. Levels, story text and star targets are in `src/data/career.js`; the start, finish and checkpoint arches are in `src/world/finishLine.js`; the steering wheel designs are in `src/ui/wheels.js`. `node --import ./tests/hooks.mjs tests/career.mjs` plays every level at three driving standards (add a chapter number to run one).

@@ -13,13 +13,15 @@ export const MODES = [
   { id: 'free', name: 'Free Drive', blurb: 'No clock, light traffic. Just drive.', rivals: 0, traffic: true },
 ];
 export const modeById = (id) => MODES.find((m) => m.id === id) || MODES[0];
-export const DIFFICULTY = { easy: 0.7, normal: 0.8, hard: 0.91 };
+export const DIFFICULTY = { easy: 0.57, normal: 0.71, hard: 0.84 };
+// How much a rival far ahead eases off, so that a slower driver still has someone to race.
+const EASE = { easy: 0.2, normal: 0.15, hard: 0.09 };
 export const DRIFT_MEDALS = [8000, 18000, 32000], RUSH_MEDALS = [6000, 12000, 20000];
 const NAMES = ['K. Mori', 'L. Vance', 'A. Silva', 'D. Novak', 'R. Osei', 'J. Lindqvist', 'T. Haddad'];
 const ELIM = 25, DRIFT_TIME = 120;
 
 export class Race {
-  constructor({ track, player, mode, laps = 3, difficulty = 'normal', traffic = false, trafficCount = 9, best = null, skill = null, sprint = null, clock = null, boss = null, bossCar = null, finite = false, seed = Math.floor(Math.random() * 1e6) }) {
+  constructor({ track, player, mode, laps = 3, difficulty = 'normal', traffic = false, trafficCount = 9, best = null, skill = null, ease = null, sprint = null, clock = null, boss = null, bossCar = null, finite = false, seed = Math.floor(Math.random() * 1e6) }) {
     this.track = track; this.player = player; this.mode = modeById(mode); this.events = [];
     this.laps = this.mode.laps || finite ? laps : Infinity;
     // Distance to the finish line; endless modes have none.
@@ -28,10 +30,10 @@ export class Race {
     this.score = 0; this.chain = null; this.nearChain = 0; this.nearT = 0; this.out = []; this.finished = [];
     this.lapTimes = []; this.lapStart = 0; this.best = best; this.wrongT = 0; this.stuckT = 0;
     this.traffic = []; this.rivals = [];
-    const pool = CARS.filter((c) => c.id !== 'f4'), n = boss ? 1 : this.mode.rivals; // f4 has no lightweight model for the grid
+    const pool = CARS, n = boss ? 1 : this.mode.rivals;
     for (let k = 0; k < n; k++) {
       const spec = (boss && pool.find((c) => c.id === bossCar)) || pool[(k * 3 + seed) % pool.length];
-      this.rivals.push(new Rival(track, spec, boss || NAMES[(k + seed) % NAMES.length], (skill ?? DIFFICULTY[difficulty]) + (n - 1 - k) * 0.012, k + 1));
+      this.rivals.push(new Rival(track, spec, boss || NAMES[(k + seed) % NAMES.length], (skill ?? DIFFICULTY[difficulty]) + (n - 1 - k) * 0.012, k + 1, ease ?? EASE[difficulty]));
     }
     // Two-by-two grid with the player at the back; time-based modes start on the line.
     this.rivals.forEach((r, k) => { r.place(-9 - k * 8, k % 2 ? 2.6 : -2.6); r.prog = -9 - k * 8; });

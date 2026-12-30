@@ -200,3 +200,8 @@ body[data-steer="tilt"] #wheel { display: block; position: fixed; left: calc(var
 @media (max-width: 720px) { .chapters strong { font-size: 17px; } .chapters small, .levels strong { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .cards .turn, .level > div > .stars .on { animation: none; } }
 #overlay:has(.cards) { background: rgba(11, 13, 16, .96); }
+.chapters { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; } .chapters::-webkit-scrollbar { display: none; }
+.chapters button { flex: 0 0 148px; height: 72px; scroll-snap-align: center; }
+.levels button { min-height: 58px; } .levels strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.levels button > b { position: absolute; right: 9px; bottom: 8px; }
+.chapters { position: relative; padding: 3px; } .chapters button { height: 62px; } .levels button { min-height: 48px; padding: 5px 9px; } .story { margin: 4px 3px; font-size: 16px; } .brief { margin-top: 5px; line-height: 1.2; } .career .goals { font-size: 15px; line-height: 1.25; }

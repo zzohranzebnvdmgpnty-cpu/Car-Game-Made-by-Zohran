@@ -38,17 +38,17 @@ class Agent {
 }
 
 export class Rival extends Agent {
-  constructor(track, spec, name, skill, seed) {
+  constructor(track, spec, name, skill, seed, ease = 0.12) {
     super(track, spec);
-    this.name = name; this.skill = skill; this.seed = seed; this.t = seed * 7;
+    this.name = name; this.skill = skill; this.seed = seed; this.ease = ease; this.t = seed * 7;
     this.power = spec.perf.power * 745.7 * 0.9; this.top = spec.perf.top / 3.6; this.nitro = 3 + seed;
   }
   /** @param cars everyone else on the road @param gap metres ahead of the player (+) */
   update(dt, cars, gap, go) {
     this.t += dt;
     const T = this.track, i = T.i(Math.floor(this.s / T.step));
-    // Catch-up is mild and symmetric, and never lets a rival corner beyond what its tyres could do.
-    const band = clamp(-gap * 0.00055, -0.09, 0.07);
+    // Rivals wait for a player who drops back and push harder when left behind, but never lets a rival corner beyond what its tyres could do.
+    const band = clamp(-Math.max(gap, 0) * 0.0016 - Math.min(gap, 0) * 0.0006, -this.ease, 0.08);
     const wobble = Math.sin(this.t * 0.37 + this.seed * 5) * 0.02;
     let want = Math.min(T.cornerSpeed[i] * (this.skill + band + wobble), this.top * (0.93 + band));
     // Racing line with a personal offset, then steer around anything slower ahead.

@@ -3,12 +3,13 @@ const KEY = 'zohran-racing-v1';
 const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const DEFAULTS = {
   settings: { steering: 'buttons', sensitivity: 0.5, assist: true, autoGas: false, quality: touch ? 'medium' : 'high', sound: true, volume: 0.8, units: 'kmh', wheel: 'sport', chosen: false },
-  car: 'y7', looks: {}, race: { mode: 'circuit', track: 'city', time: null, laps: 3, difficulty: 'normal', traffic: true }, records: {}, career: {}, at: [0, 0],
+  car: 'y7', looks: {}, race: { mode: 'circuit', track: 'city', time: null, laps: 3, difficulty: 'easy', traffic: true }, records: {}, career: {}, at: [0, 0],
 };
 let data = structuredClone(DEFAULTS);
 try {
   const d = JSON.parse(localStorage.getItem(KEY) || '{}');
   data = { ...data, ...d, settings: { ...data.settings, ...d.settings }, race: { ...data.race, ...d.race } };
+  if (data.car === 'f4') data.car = 'y7'; // retired from the garage
 } catch { /* first run or blocked storage */ }
 export const store = data;
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch { return false; } }

@@ -6,7 +6,6 @@ Names of cars, makers and circuits in the game are fictional. The 3D models belo
 
 | In game | Model by | Licence and source |
 | --- | --- | --- |
-| Rosso 458 | vicent091036, "Ferrari 458 Italia" | From the three.js examples; original at sketchfab.com/models/57bf6cc56931426e87494f554df1dab6. **Licence terms not verified. Check them before publishing commercially.** |
 | Zohran Concept Z | Eric Chadwick, "Car Concept", © 2024 Darmstadt Graphics Group GmbH | CC BY 4.0, Khronos glTF Sample Assets |
 | Raiden GT | MasterLife | CC BY |
 | Veleno SV | hasapeta | CC BY, blendswap.com/blend/74455 |
@@ -18,7 +17,7 @@ Names of cars, makers and circuits in the game are fictional. The 3D models belo
 | Traffic hatchback (`fn`) | Neubi | CC BY-SA, blendswap.com/blend/15406 |
 | Traffic coupe (`hi`) | ANDREO12 | CC BY 4.0 |
 
-All except Rosso 458 and Concept Z come from [Stunt Rally 3](https://github.com/stuntrally/stuntrally3), where CryHam prepared them. The modified models `s8`, `es` and `fn` (with their `_lod` files) stay under their original CC BY-SA licences.
+All except Concept Z come from [Stunt Rally 3](https://github.com/stuntrally/stuntrally3), where CryHam prepared them. The modified models `s8`, `es` and `fn` (with their `_lod` files) stay under their original CC BY-SA licences.
 
 The shapes resemble real cars. Rights in those designs and badges belong to their makers and are not covered by the licences above.
 
